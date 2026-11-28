@@ -31,6 +31,7 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 out/explainer.mp4
 - The first render downloads Chrome Headless Shell into `node_modules/.remotion`; it needs the network once, and the Google Fonts loader needs it on every render.
 - npm warns that esbuild's install script was not approved under `allowScripts`. The render works without it; leave it.
 - The first `uv run` of `tts.py` installs onnxruntime and Kokoro into uv's cache (about 10 s); later runs start fast. If `~/.cache/kokoro-onnx` lacks `kokoro-v1.0.onnx` and `voices-v1.0.bin` (about 350 MB), the error names the download URL; get them rather than shipping a `say` voiceover in a video.
+- A Gemini voice makes one API call per scene; a long video can meet the key's rate limit, which `tts.py` waits out (up to three retries per scene, the wait Google asks for).
 
 ## Done
 
