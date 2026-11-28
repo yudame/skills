@@ -3,6 +3,9 @@
 # dependencies = ["kokoro-onnx>=0.4", "soundfile"]
 # ///
 """Text to speech for the present skill: Kokoro (local neural) first, macOS `say` as fallback.
+A Gemini voice name (Alnilam, Kore, ...) speaks with Google's Gemini TTS when
+GEMINI_API_KEY or GOOGLE_API_KEY is set, else falls back to Kokoro's default.
+--voice defaults to $YUDAME_TTS_VOICE.
 
 One clip:   uv run tts.py --text "Hello." --out brief.m4a
 Scenes:     uv run tts.py --scenes scenes.json --out-dir public/vo
@@ -16,6 +19,7 @@ no engine can synthesize.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -23,12 +27,27 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
+import wave
 from pathlib import Path
 
 MODELS = Path(os.environ.get("KOKORO_MODELS_DIR", Path.home() / ".cache/kokoro-onnx"))
 MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 DEFAULT_KOKORO_VOICE = "am_michael"
 DEFAULT_SAY_VOICE = "Daniel"
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Gemini TTS's prebuilt voices (https://ai.google.dev/gemini-api/docs/speech-generation#voices).
+GEMINI_VOICES = {
+    "Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe", "Callirrhoe",
+    "Charon", "Despina", "Enceladus", "Erinome", "Fenrir", "Gacrux", "Iapetus", "Kore",
+    "Laomedeia", "Leda", "Orus", "Puck", "Pulcherrima", "Rasalgethi", "Sadachbia",
+    "Sadaltager", "Schedar", "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi",
+}  # fmt: skip
+DEFAULT_GEMINI_VOICE = "Alnilam"
+GEMINI_TRIES = 4  # the first and up to 3 retries, for a rate limit on a long video
 
 # Words espeak says wrong, as Kokoro phonemes. The text, captions and manifest
 # keep the real spelling; only the sound changes. Engels as in Friedrich Engels
@@ -152,6 +171,63 @@ class Kokoro:
         sf.write(str(path), samples, rate)
 
 
+class Gemini:
+    name = "gemini"
+
+    def __init__(self, voice: str):
+        self.key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not self.key:
+            raise RuntimeError("no GEMINI_API_KEY or GOOGLE_API_KEY")
+        self.voice = voice or DEFAULT_GEMINI_VOICE
+
+    def wav(self, text: str, path: Path) -> None:
+        body = json.dumps({
+            "contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},
+            },
+        }).encode()  # fmt: skip
+        why = ""
+        for attempt in range(GEMINI_TRIES):
+            if attempt:
+                print(f"tts: gemini {why}, retry {attempt} in {wait:g}s", file=sys.stderr)
+                time.sleep(wait)
+            req = urllib.request.Request(
+                GEMINI_URL.format(model=GEMINI_MODEL),
+                data=body,
+                headers={"Content-Type": "application/json", "x-goog-api-key": self.key},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    got = json.load(r)
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")
+                if e.code != 429 and e.code < 500:
+                    sys.exit(f"Error: gemini TTS refused ({e.code}): {detail[:500]}")
+                why, wait = f"HTTP {e.code}", retry_delay(detail, attempt)
+                continue
+            parts = (got.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+            audio = next((p["inlineData"] for p in parts if p.get("inlineData", {}).get("data")), None)
+            if audio is None:
+                why, wait = "returned no audio", retry_delay("", attempt)
+                continue
+            rate = re.search(r"rate=(\d+)", audio.get("mimeType", ""))
+            with wave.open(str(path), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(int(rate.group(1)) if rate else 24000)
+                w.writeframes(base64.b64decode(audio["data"]))
+            return
+        sys.exit(f"Error: gemini TTS failed after {GEMINI_TRIES} tries ({why})")
+
+
+def retry_delay(detail: str, attempt: int) -> float:
+    """The wait a rate-limit error asks for (its RetryInfo `retryDelay`), else 2, 4, 8 s."""
+    m = re.search(r'"retryDelay":\s*"([\d.]+)s"', detail)
+    return float(m.group(1)) if m else float(2 ** (attempt + 1))
+
+
 class Say:
     name = "say"
 
@@ -164,12 +240,21 @@ class Say:
         subprocess.run(["say", "-v", self.voice, "-o", str(path), "--data-format=LEI16@24000", text], check=True)
 
 
+def owner(voice: str):
+    """The engine a voice name belongs to: Kokoro's have an underscore, Gemini's
+    are its listed names, any other is a `say` voice; no name is anyone's."""
+    if not voice:
+        return None
+    return Gemini if voice in GEMINI_VOICES else Kokoro if "_" in voice else Say
+
+
 def engine(choice: str, voice: str):
     errors = []
-    for cls in {"kokoro": [Kokoro], "say": [Say], "auto": [Kokoro, Say]}[choice]:
+    auto = [Gemini, Kokoro, Say] if owner(voice) is Gemini else [Kokoro, Say]
+    for cls in {"gemini": [Gemini], "kokoro": [Kokoro], "say": [Say], "auto": auto}[choice]:
         try:
-            # A voice name belongs to one engine; never hand a Kokoro voice to `say`.
-            return cls(voice if (cls is Kokoro) == ("_" in (voice or "_")) else "")
+            # A voice name belongs to one engine; the others use their own default.
+            return cls(voice if owner(voice) in (cls, None) else "")
         except Exception as e:  # noqa: BLE001 - any failure means try the next engine
             errors.append(f"{cls.name}: {e}")
             print(f"tts: {cls.name} unavailable ({e}), trying next engine", file=sys.stderr)
@@ -183,11 +268,12 @@ def main() -> None:
     src.add_argument("--scenes", type=Path, help='JSON list of {"id", "text"}')
     p.add_argument("--out", type=Path, help="single-clip output (.wav, .m4a, .mp3, .ogg)")
     p.add_argument("--out-dir", type=Path, help="scene mode output directory")
-    p.add_argument("--engine", choices=["auto", "kokoro", "say"], default="auto")
+    p.add_argument("--engine", choices=["auto", "gemini", "kokoro", "say"], default="auto")
     p.add_argument(
         "--voice",
-        default="",
-        help=f"Kokoro voice (default {DEFAULT_KOKORO_VOICE}) or `say` voice (default {DEFAULT_SAY_VOICE})",
+        default=os.environ.get("YUDAME_TTS_VOICE", ""),
+        help=f"Kokoro voice (default {DEFAULT_KOKORO_VOICE}), Gemini voice ({DEFAULT_GEMINI_VOICE}, ...) "
+        f"or `say` voice (default {DEFAULT_SAY_VOICE}); default $YUDAME_TTS_VOICE",
     )
     a = p.parse_args()
 

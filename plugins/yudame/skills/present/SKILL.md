@@ -116,7 +116,7 @@ Writing for the ear, for every voiced form:
 
 - Contractions throughout; written prose sounds stiff aloud.
 - No issue, PR, port or other multi-digit numbers. TTS reads "1195" as "one thousand one hundred ninety-five", which spends the listener's attention on nothing. Name the work by substance ("the continuation crash").
-- Write names as they are spelled. `LEXICON` in `tts.py` gives Kokoro the sound for words it says wrong: names (Engels, Yudame, yuda.me) and present-tense "read" phrases it says "red" (read-only, read-write, read access); when another word comes out wrong, add it there, tuned by transcribing the clip back. Never IPA in slashes in the text: the phonemizer reads `/.../` literally, garbling the word and doubling the clip length.
+- Write names as they are spelled. `LEXICON` in `tts.py` gives Kokoro (not the Gemini voices) the sound for words it says wrong: names (Engels, Yudame, yuda.me) and present-tense "read" phrases it says "red" (read-only, read-write, read access); when another word comes out wrong, add it there, tuned by transcribing the clip back. Never IPA in slashes in the text: the phonemizer reads `/.../` literally, garbling the word and doubling the clip length.
 - Short sentences with one idea each; a listener can't re-read.
 
 Synthesize with `tts.py` in this skill's directory, run through `uv` (it declares its own dependencies):
@@ -126,7 +126,9 @@ uv run <skill dir>/tts.py --text "..." --out brief.m4a            # one clip: .w
 uv run <skill dir>/tts.py --scenes scenes.json --out-dir public/vo # one WAV per scene + manifest.json
 ```
 
-The default engine is Kokoro, a local neural voice (Apache-2.0, free, offline) whose models live in `~/.cache/kokoro-onnx`; default voice `am_michael`, British alternatives `bm_george` and `bf_emma`. When Kokoro can't run, it falls back to macOS `say` with the `Daniel` voice and says so on stderr. The JSON it prints names the engine used: report a fallback to the user, because `say` sounds noticeably more robotic. Pass `--engine say --voice <name>` to choose a `say` voice deliberately. It speaks about 170 words a minute, so 70 words is roughly 25 seconds.
+The default engine is Kokoro, a local neural voice (Apache-2.0, free, offline) whose models live in `~/.cache/kokoro-onnx`; default voice `am_michael`, British alternatives `bm_george` and `bf_emma`. When Kokoro can't run, it falls back to macOS `say` with the `Daniel` voice and says so on stderr. The JSON it prints names the engine used: report a fallback to the user, because `say` sounds noticeably more robotic. Pass `--engine say --voice <name>` to choose a `say` voice deliberately.
+
+A Gemini voice name (`Alnilam`, `Kore`, `Puck`, ... the prebuilt voices listed in `tts.py`) speaks with Google's `gemini-3.8-flash-tts` when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set. It is paid per clip (input and audio tokens on that key) and needs the network; with no key it falls back to Kokoro's default voice, then `say`, and says so on stderr. A refused key exits with Google's reason rather than switching engine, and rate limits on a long video are retried up to three times, so one video keeps one voice. `--voice` defaults to `$YUDAME_TTS_VOICE`, so an environment can set one voice for every clip, voice notes and videos alike. It speaks about 170 words a minute, so 70 words is roughly 25 seconds.
 
 ## Video
 
