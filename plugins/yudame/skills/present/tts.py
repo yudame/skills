@@ -77,6 +77,17 @@ NAMES = re.compile(
     r"|(?<=\w)\.(?=\w)",  # a dot inside a domain, said "dot"
     re.IGNORECASE,
 )
+# Words Gemini's voice says wrong (Yudame came out "Udemy", 2026-11-30), respelled
+# in the text sent to it only: the model takes no phonemes and refuses a system
+# instruction. Matched anywhere, as LEXICON's names are. Valor's calls
+# (core/call.py in Valor's repo) speak through the same table.
+GEMINI_SAYS = {"yudame": "Yoo-dah-may"}
+GEMINI_NAMES = re.compile("|".join(map(re.escape, GEMINI_SAYS)), re.IGNORECASE)
+
+
+def respell(text: str) -> str:
+    """`text` as sent to Gemini's voice: each GEMINI_SAYS word in its spelling."""
+    return GEMINI_NAMES.sub(lambda m: GEMINI_SAYS[m.group().lower()], text)
 
 
 def duration(path: Path) -> float:
@@ -182,7 +193,7 @@ class Gemini:
 
     def wav(self, text: str, path: Path) -> None:
         body = json.dumps({
-            "contents": [{"parts": [{"text": text}]}],
+            "contents": [{"parts": [{"text": respell(text)}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}},

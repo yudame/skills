@@ -124,8 +124,8 @@ def limited(delay=None):
     return urllib.error.HTTPError("u", 429, "Too Many Requests", {}, io.BytesIO(json.dumps(detail).encode()))
 
 
-def speak(replies, voice="Alnilam"):
-    """Gemini speaks "Hi." with each reply in turn; returns the requests, the waits and the WAV."""
+def speak(replies, voice="Alnilam", text="Hi."):
+    """Gemini speaks `text` with each reply in turn; returns the requests, the waits and the WAV."""
     sent, waits = [], []
     replies = list(replies)
 
@@ -141,7 +141,7 @@ def speak(replies, voice="Alnilam"):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "c.wav"
         try:
-            tts.Gemini(voice).wav("Hi.", path)
+            tts.Gemini(voice).wav(text, path)
         except SystemExit as e:
             return sent, waits, str(e)
         with wave.open(str(path)) as w:
@@ -165,6 +165,15 @@ sent, waits, got = speak([audio(b"", "audio/L16"), Reply(b'{"candidates": []}'),
 check("no audio is retried with backoff", (len(sent), waits, got[3]), (3, [2.0, 4.0], pcm))
 sent, waits, got = speak([limited()] * tts.GEMINI_TRIES)
 check("every try failing exits", (len(sent), "failed after" in got), (tts.GEMINI_TRIES, True))
+# Yudame said YOO-dah-meh: respelled in the text Gemini is sent, nowhere else.
+for said, sent_as in [
+    ("This is Valor from Yudame.", "This is Valor from Yoo-dah-may."),
+    ("Yudame Tools and Yudame Research are ours.", "Yoo-dah-may Tools and Yoo-dah-may Research are ours."),
+    ("YUDAME's plan, in yudame/skills.", "Yoo-dah-may's plan, in Yoo-dah-may/skills."),
+    ("Engels at yuda.me, nothing else.", "Engels at yuda.me, nothing else."),
+]:
+    check(f"Gemini is sent {said!r} as {sent_as!r}", speak([audio(pcm)], text=said)[0][0][2]["contents"][0]["parts"][0]["text"], sent_as)
+check("Kokoro's lexicon still says Yudame as listed", tts.splice("Yudame.", lambda t: t), "jˈuːdɑmeɪ.")
 bad = urllib.error.HTTPError("u", 400, "Bad Request", {}, io.BytesIO(b'{"error": "API key not valid"}'))
 sent, waits, got = speak([bad])
 check("a refused key exits at once, saying why", (len(sent), "API key not valid" in got), (1, True))
