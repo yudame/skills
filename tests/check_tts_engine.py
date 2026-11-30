@@ -195,7 +195,8 @@ PER_MINUTE = {"error": {
         {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "36s"}]}}
 PER_DAY = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota.",
                      "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure",
-                                  "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel"}]}]}}
+                                  "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel"}]},
+                                 {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "40s"}]}}
 
 
 def http(code, body):
@@ -205,7 +206,7 @@ def http(code, body):
 DEPLETED = {"error": {"code": 402, "message": "Your prepayment credits are depleted."}}
 check("the cap is refused", tts.refused(429, json.dumps(CAP)), True)
 check("a 402 is refused", tts.refused(402, json.dumps(DEPLETED)), True)
-check("a day's quota with no retryDelay is refused", tts.refused(429, json.dumps(PER_DAY)), True)
+check("a day's quota is refused, whatever wait it names", tts.refused(429, json.dumps(PER_DAY)), True)
 check("a per-minute 429 is not refused", tts.refused(429, json.dumps(PER_MINUTE)), False)
 sent, waits, got = speak([http(429, PER_MINUTE), audio(pcm)])
 check("a per-minute 429 waits its retryDelay, then Gemini speaks", (len(sent), waits, got[3]), (2, [36.0], pcm))

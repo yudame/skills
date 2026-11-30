@@ -51,8 +51,8 @@ GEMINI_VOICES = {
 DEFAULT_GEMINI_VOICE = "Alnilam"
 GEMINI_TRIES = 4  # the first and up to 3 retries, for a rate limit on a long video
 # Google refusing the key rather than asking to wait: a 402, its spend cap ("Your project has exceeded
-# its monthly spending cap", 2026-11-30), or a day's or month's quota with no retryDelay. A per-minute
-# 429 says "quota" and "billing" too, with a retryDelay: that one is retried.
+# its monthly spending cap", 2026-11-30), or a day's or month's quota, which no wait it names clears. A
+# per-minute 429 says "quota" and "billing" too: that one is retried.
 LONG_QUOTA = re.compile(r"Per(?:Day|Month)")
 
 # Words espeak says wrong, as Kokoro phonemes. The text, captions and manifest
@@ -195,7 +195,7 @@ class Refused(Exception):
 def refused(code: int, detail: str) -> bool:
     if code == 402 or "spending cap" in detail.lower():
         return True
-    return "RESOURCE_EXHAUSTED" in detail and "retryDelay" not in detail and bool(LONG_QUOTA.search(detail))
+    return "RESOURCE_EXHAUSTED" in detail and bool(LONG_QUOTA.search(detail))
 
 
 class Gemini:
