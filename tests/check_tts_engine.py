@@ -178,5 +178,106 @@ bad = urllib.error.HTTPError("u", 400, "Bad Request", {}, io.BytesIO(b'{"error":
 sent, waits, got = speak([bad])
 check("a refused key exits at once, saying why", (len(sent), "API key not valid" in got), (1, True))
 
+
+# A key Google refuses: its spend cap, verbatim as Google sent it on 2026-11-30, or a 402.
+CAP = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": (
+    "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to "
+    "manage your project spend cap. Learn more at https://ai.google.dev/gemini-api/docs/billing#project-spend-caps. ")}}
+# Gemini's per-minute rate limit: "quota" and "billing" in its words, and a wait to retry after.
+PER_MINUTE = {"error": {
+    "code": 429, "status": "RESOURCE_EXHAUSTED",
+    "message": "You exceeded your current quota, please check your plan and billing details. For more "
+               "information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits.",
+    "details": [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_paid_tier_input_token_count",
+            "quotaId": "GenerateContentPaidTierInputTokensPerModelPerMinute", "quotaValue": "4000000"}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "36s"}]}}
+PER_DAY = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota.",
+                     "details": [{"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                                  "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel"}]},
+                                 {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "40s"}]}}
+
+
+def http(code, body):
+    return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(json.dumps(body).encode()))
+
+
+DEPLETED = {"error": {"code": 402, "message": "Your prepayment credits are depleted."}}
+check("the cap is refused", tts.refused(429, json.dumps(CAP)), True)
+check("a 402 is refused", tts.refused(402, json.dumps(DEPLETED)), True)
+check("a day's quota is refused, whatever wait it names", tts.refused(429, json.dumps(PER_DAY)), True)
+check("a per-minute 429 is not refused", tts.refused(429, json.dumps(PER_MINUTE)), False)
+sent, waits, got = speak([http(429, PER_MINUTE), audio(pcm)])
+check("a per-minute 429 waits its retryDelay, then Gemini speaks", (len(sent), waits, got[3]), (2, [36.0], pcm))
+
+
+def main_run(replies, args, engine_choice="auto", kokoro=True):
+    """tts.main with a key and Gemini replying `replies`; Kokoro and say write silence. Its JSON, the requests,
+    who spoke each clip, and the exit, if any."""
+    sent, spoke = [], []
+    replies = list(replies)
+
+    def urlopen(req, timeout):
+        sent.append(req)
+        got = replies.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    def silent(name):
+        def wav(self, text, path):
+            spoke.append((name, text))
+            with wave.open(str(path), "wb") as w:
+                w.setnchannels(1), w.setsampwidth(2), w.setframerate(24000), w.writeframes(b"\0\0" * 10)
+        return wav
+
+    tts.urllib.request.urlopen, tts.time.sleep = urlopen, lambda s: None
+    tts.Kokoro.wav, tts.Say.wav = silent("kokoro"), silent("say")
+    gemini_wav = tts.Gemini.wav
+
+    def gemini(self, text, path):
+        gemini_wav(self, text, path)
+        spoke.append(("gemini", text))
+
+    tts.Gemini.wav = gemini
+    tts.to_format = lambda wav, out: out.write_bytes(wav.read_bytes())
+    tts.duration = lambda path: 1.0
+    setup(key="k", kokoro=kokoro)
+    out, old_argv, old_stdout = io.StringIO(), sys.argv, sys.stdout
+    sys.argv, sys.stdout = ["tts.py", "--engine", engine_choice, "--voice", "Alnilam", *args], out
+    exited = None
+    try:
+        tts.main()
+    except SystemExit as e:
+        exited = str(e)
+    finally:
+        sys.argv, sys.stdout, tts.Gemini.wav = old_argv, old_stdout, gemini_wav
+    lines = out.getvalue().strip().splitlines()
+    return (json.loads(lines[-1]) if lines else None), len(sent), spoke, exited
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    clip = ["--text", "Hi.", "--out", f"{tmp}/note.ogg"]
+    got, asked, spoke, exited = main_run([http(429, CAP)], clip)
+    check("auto, over the cap: one request, Kokoro speaks, the JSON says so",
+          (asked, spoke, got["engine"], got["voice"], exited), (1, [("kokoro", "Hi.")], "kokoro", "am_michael", None))
+    got, asked, spoke, _ = main_run([http(402, DEPLETED)], clip)
+    check("auto, a 402: Kokoro speaks", (asked, got["engine"], got["voice"]), (1, "kokoro", "am_michael"))
+    got, asked, spoke, _ = main_run([http(429, CAP)], clip, kokoro=False)
+    check("auto, over the cap, no Kokoro: say speaks", (got["engine"], got["voice"]), ("say", "Daniel"))
+    got, asked, spoke, _ = main_run([http(429, PER_MINUTE), audio(pcm)], clip)
+    check("auto, a per-minute 429: retried, and Gemini speaks", (asked, got["engine"], got["voice"]),
+          (2, "gemini", "Alnilam"))
+    got, asked, spoke, exited = main_run([http(429, CAP)], clip, engine_choice="gemini")
+    check("--engine gemini over the cap exits, saying why", (asked, got, "spending cap" in (exited or "")),
+          (1, None, True))
+    scenes = Path(tmp) / "scenes.json"
+    scenes.write_text(json.dumps([{"id": "a", "text": "One."}, {"id": "b", "text": "Two."}]))
+    got, asked, spoke, _ = main_run([audio(pcm), http(429, CAP)], ["--scenes", str(scenes), "--out-dir", f"{tmp}/vo"])
+    check("scenes refused on the second: every scene spoken again by Kokoro, the manifest says so",
+          (spoke, got["engine"], got["voice"], json.loads((Path(tmp) / "vo/manifest.json").read_text())["engine"]),
+          ([("gemini", "One."), ("kokoro", "One."), ("kokoro", "Two.")], "kokoro", "am_michael", "kokoro"))
+
 print(f"{len(FAILED)} failing")
 sys.exit(1 if FAILED else 0)
