@@ -4,7 +4,9 @@
 # ///
 """Text to speech for the present skill: Kokoro (local neural) first, macOS `say` as fallback.
 A Gemini voice name (Alnilam, Kore, ...) speaks with Google's Gemini TTS when
-GEMINI_API_KEY or GOOGLE_API_KEY is set, else falls back to Kokoro's default.
+GEMINI_API_KEY or GOOGLE_API_KEY is set, else falls back to Kokoro's default;
+under --engine auto, so does a key Google refuses (its spend cap, a 402, a
+day's or month's quota), every clip spoken again by the engine it falls to.
 --voice defaults to $YUDAME_TTS_VOICE.
 
 One clip:   uv run tts.py --text "Hello." --out brief.m4a
@@ -48,6 +50,10 @@ GEMINI_VOICES = {
 }  # fmt: skip
 DEFAULT_GEMINI_VOICE = "Alnilam"
 GEMINI_TRIES = 4  # the first and up to 3 retries, for a rate limit on a long video
+# Google refusing the key rather than asking to wait: a 402, its spend cap ("Your project has exceeded
+# its monthly spending cap", 2026-11-30), or a day's or month's quota with no retryDelay. A per-minute
+# 429 says "quota" and "billing" too, with a retryDelay: that one is retried.
+LONG_QUOTA = re.compile(r"Per(?:Day|Month)")
 
 # Words espeak says wrong, as Kokoro phonemes. The text, captions and manifest
 # keep the real spelling; only the sound changes. Engels as in Friedrich Engels
@@ -182,6 +188,16 @@ class Kokoro:
         sf.write(str(path), samples, rate)
 
 
+class Refused(Exception):
+    """Google refused the key (`refused`): no retry helps until whoever owns it acts."""
+
+
+def refused(code: int, detail: str) -> bool:
+    if code == 402 or "spending cap" in detail.lower():
+        return True
+    return "RESOURCE_EXHAUSTED" in detail and "retryDelay" not in detail and bool(LONG_QUOTA.search(detail))
+
+
 class Gemini:
     name = "gemini"
 
@@ -214,6 +230,8 @@ class Gemini:
                     got = json.load(r)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="replace")
+                if refused(e.code, detail):
+                    raise Refused(f"HTTP {e.code}: {detail[:500]}")
                 if e.code != 429 and e.code < 500:
                     sys.exit(f"Error: gemini TTS refused ({e.code}): {detail[:500]}")
                 why, wait = f"HTTP {e.code}", retry_delay(detail, attempt)
@@ -288,20 +306,30 @@ def main() -> None:
     )
     a = p.parse_args()
 
+    if a.text is not None and not a.out:
+        p.error("--out is required with --text")
+    if a.scenes is not None and not a.out_dir:
+        p.error("--out-dir is required with --scenes")
     tts = engine(a.engine, a.voice)
+    try:
+        print(json.dumps(render(tts, a)))
+    except Refused as e:
+        if a.engine != "auto":
+            sys.exit(f"Error: Google refused the Gemini key ({e})")
+        print(f"tts: gemini refused the key ({str(e)[:300]}), falling back", file=sys.stderr)
+        # Every clip again, by the engine with no Gemini voice, so one video keeps one voice.
+        print(json.dumps(render(engine("auto", ""), a)))
+
+
+def render(tts, a) -> dict:
+    """The clip or every scene by `tts`; the JSON result, naming the engine and voice."""
     if a.text is not None:
-        if not a.out:
-            p.error("--out is required with --text")
         a.out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "clip.wav"
             tts.wav(a.text, wav)
             to_format(wav, a.out)
-        print(json.dumps({"path": str(a.out), "seconds": duration(a.out), "engine": tts.name, "voice": tts.voice}))
-        return
-
-    if not a.out_dir:
-        p.error("--out-dir is required with --scenes")
+        return {"path": str(a.out), "seconds": duration(a.out), "engine": tts.name, "voice": tts.voice}
     a.out_dir.mkdir(parents=True, exist_ok=True)
     scenes = json.loads(a.scenes.read_text())
     manifest = {"engine": tts.name, "voice": tts.voice, "scenes": []}
@@ -310,7 +338,7 @@ def main() -> None:
         tts.wav(s["text"], path)
         manifest["scenes"].append({"id": s["id"], "file": path.name, "seconds": duration(path), "text": s["text"]})
     (a.out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    print(json.dumps(manifest))
+    return manifest
 
 
 if __name__ == "__main__":
