@@ -1,0 +1,66 @@
+"""The writing skill is the one editor pass for every message (Tom, 2026-11-28
+to 2026-12-01): a general guide, "Writing That Works", with an email and a chat
+addendum, and SKILL.md's steps from the reviewed Google Doc. Tom's two comments
+on the Doc, checklist items 1-12, the progress-report question, calls left out
+and the reaction-only answer are all present, and the email skill points to it.
+
+    python3 tests/check_writing.py
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL = ROOT / "plugins/yudame/skills/writing"
+
+
+def flat(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+
+
+def main() -> int:
+    skill, guide = flat(SKILL / "SKILL.md"), flat(SKILL / "references/writing-that-works.md")
+    email, chat = flat(SKILL / "references/email.md"), flat(SKILL / "references/chat.md")
+    wrong = []
+    must = {
+        "guide": (guide, [
+            "# Writing That Works",
+            '"Do it now" also means: if the work is not done, do not send the message yet. Go look into it or close the loop, then write when you have something finished to say. Getting more done is better than sending a progress report.',
+            'Avoid formal phrases that add nothing. Keep small words like "the", though: they give the hard-working words room to breathe.',
+            "Then say the fix you propose, then your next step, with anything you need from the reader (money, people, a yes) inside that step. This sets the order, not a length limit.",
+            'Sentences are short, with no idioms and no slashes, and they keep small words like "the".',
+            "12. The message reports finished work, not progress on work you could still do first.",
+            "## Other channels",
+        ]),
+        "email addendum": (email, ["# Writing Emails That Work (email addendum)", "End on your last useful sentence, then your name.", "Hope this email finds you well"]),
+        "chat addendum": (chat, ["a chat message should be a few lines", "A reaction can be the whole answer", "answer in the thread the message came from"]),
+        "SKILL.md": (skill, [
+            "(references/writing-that-works.md)", "(references/email.md)", "(references/chat.md)",
+            "I first write out everything that might be said, in full, without trying to follow the guide.",
+            "send only that version",
+            "Before editing, I ask whether this is a progress report I should not send yet",
+            "Calls stay out",
+            "When a reaction is the whole answer, no text is sent, so there is nothing to edit.",
+        ]),
+    }
+    for where, (text, phrases) in must.items():
+        for phrase in phrases:
+            if phrase not in text:
+                wrong.append(f"{where} lacks: {phrase[:70]}")
+    items = re.findall(r"## Checklist before you send(.*?)## Other channels", guide)
+    numbers = re.findall(r"(?:^| )(\d+)\. ", items[0]) if items else []
+    if numbers != [str(n) for n in range(1, 13)]:
+        wrong.append(f"checklist is not items 1-12: {numbers}")
+    if "Each line comes from my existing" in chat:
+        wrong.append("chat addendum keeps the review note to Tom")
+    if "(../writing/references/email.md)" not in flat(ROOT / "plugins/yudame/skills/email/SKILL.md"):
+        wrong.append("the email skill does not point to the writing skill's email addendum")
+    for line in wrong:
+        print(f"FAIL {line}")
+    print("ok" if not wrong else f"{len(wrong)} failed")
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
