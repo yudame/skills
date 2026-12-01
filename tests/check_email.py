@@ -1,5 +1,6 @@
 """The email skill writes the full draft first, then edits it against Tom's
-guide (Tom, 2026-11-09): the guide is copied verbatim, SKILL.md links it,
+guide (Tom, 2026-11-09): since 2026-12-01 the guide is the writing skill's
+general guide plus its email addendum (tests/check_writing.py), SKILL.md links both,
 says it is never used to write the first draft, orders draft, editorial pass,
 de-slop, gives high stakes at least two passes, and lets no email skip the
 guide pass (de-slop's own skip for trivial logistics stays under Sending).
@@ -7,24 +8,21 @@ guide pass (de-slop's own skip for trivial logistics stays under Sending).
     python3 tests/check_email.py [path/to/SKILL.md]
 """
 
-import hashlib
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "plugins/yudame/skills/email/SKILL.md"
-GUIDE = SKILL.parent / "references/writing-emails-that-work.md"
-SHA256 = "be4f4822ca384f8466de77fbab622a5049b249dc23ab2cf8d7d06348466343b9"
+LINKS = ("(../writing/references/writing-that-works.md)", "(../writing/references/email.md)")
 
 
 def main() -> int:
     text = SKILL.read_text(encoding="utf-8")
     flat = " ".join(text.split())
     wrong = []
-    if not GUIDE.is_file() or hashlib.sha256(GUIDE.read_bytes()).hexdigest() != SHA256:
-        wrong.append(f"{GUIDE.name} is missing or not the guide verbatim")
-    if "(references/writing-emails-that-work.md)" not in text:
-        wrong.append("SKILL.md does not link the guide")
+    for link in LINKS:
+        if link not in text or not (SKILL.parent / link[1:-1]).is_file():
+            wrong.append(f"SKILL.md does not link {link[1:-1]}, or it is missing")
     if "## Drafting" not in text or "## Sending" not in text:
         wrong.append("no Drafting section before Sending")
         drafting = ""

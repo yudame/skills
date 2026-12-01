@@ -1,10 +1,12 @@
-# Writing Emails That Work
+# Writing That Works
 
 Nov 9, 2026 · @Tom Counsell
 
-A good work email gives the answer first, promises nothing that was not agreed, and asks for nothing that needs a meeting. This guide has six rules and a checklist. Use it for any email, chat message or reply you send to a client or partner.
+Updated 28 Nov 2026: made general, with an addendum for each channel.
 
-The two most important rules are Rule 2 and Rule 3. Breaking them causes real problems: missed deadlines that were never agreed, and meetings that waste everyone's time. The other rules make an email faster to read.
+A good work message gives the answer first, promises nothing that was not agreed, and asks for nothing that needs a meeting. This guide has six rules and a checklist. Use it for anything you write to a person: an email, a chat message, a thread post, a reply, a document. Read it together with the addendum for the channel you are writing in, when there is one.
+
+The two most important rules are Rule 2 and Rule 3. Breaking them causes real problems: missed deadlines that were never agreed, and meetings that waste everyone's time. The other rules make a message faster to read.
 
 ## Rule 1: Lead with the answer
 
@@ -12,9 +14,9 @@ Put the most important thing in the first sentence. Many readers only read the f
 
 - If they asked a question, the first sentence is the answer.
 - If you need something from them, the first sentence says what you need and by when.
-- If you are reporting a problem, the first sentence says what broke and who is affected.
+- If you are reporting a problem, the first sentence says what broke and who is affected. Then say the fix you propose, then your next step, with anything you need from the reader (money, people, a yes) inside that step. This sets the order, not a length limit.
 
-The reason and the details come after. Do not repeat their email back to them before you answer it.
+The reason and the details come after. Do not repeat their message back to them before you answer it.
 
 **Weak:** "Thanks for your message about the login issue. We have looked into it and after some investigation we found that the problem was caused by an expired certificate, which we have now replaced."
 
@@ -22,7 +24,7 @@ The reason and the details come after. Do not repeat their email back to them be
 
 ## Rule 2: Never promise what nobody agreed to
 
-A promise is any sentence that makes you, your team or the client responsible for doing something after the email is sent. The reader treats every promise as a commitment, even a polite one. Before you write a promise, check that the person who owns the work has already agreed to it.
+A promise is any sentence that makes you, your team or the client responsible for doing something after the message is sent. The reader treats every promise as a commitment, even a polite one. Before you write a promise, check that the person who owns the work has already agreed to it.
 
 Promises are hard to see in your own writing because they feel like politeness. Look for these:
 
@@ -38,8 +40,8 @@ Promises are hard to see in your own writing because they feel like politeness. 
 
 For each promise you find, do one of these, in this order:
 
-1. **Do it now.** If you can put the answer, the link, the number or the file in this email, put it in and delete the promise.
-2. **Delete it.** Most promises add nothing. The email works without them.
+1. **Do it now.** If you can put the answer, the link, the number or the file in this message, put it in and delete the promise. "Do it now" also means: if the work is not done, do not send the message yet. Go look into it or close the loop, then write when you have something finished to say. Getting more done is better than sending a progress report.
+2. **Delete it.** Most promises add nothing. The message works without them.
 3. **Ask first.** If the promise is really needed, ask the person who owns the work before you send. Do not guess a date for someone else.
 
 These are fine without checking: a promise that was already agreed, written in plain words, and facts about the past or present ("the fix went live on Tuesday").
@@ -56,16 +58,16 @@ What to do instead:
 - **You are missing information:** ask the one specific question they can answer in writing.
 - **The topic is sensitive** (bad news, a price, a mistake): write it plainly and carefully. That is the job, and a written record protects everyone.
 
-The only exception is when the purpose of the email is to set up a meeting someone asked for. Then keep the meeting details, and still answer everything else in the email.
+The only exception is when the purpose of the message is to set up a meeting someone asked for. Then keep the meeting details, and still answer everything else in the message.
 
 ## Rule 4: Check every fact
 
-Every number, date, name, price and status in your email must come from a source you can point to: a ticket, a dashboard, a contract, a message. If you cannot point to it, check it or remove it.
+Every number, date, name, price and status in what you write must come from a source you can point to: a ticket, a dashboard, a contract, a message. If you cannot point to it, check it or remove it.
 
 - Spell people's names and company names exactly as they write them.
 - Write dates with the month name ("12 November", not "12/11"). Readers in different countries read 12/11 as different days.
 - Give times with a time zone ("14:00 Bangkok time").
-- Never include internal information in a client email: other clients' names, rates, revenue, or private team discussion.
+- Never include internal information in anything a client will read: other clients' names, rates, revenue, or private team discussion.
 
 ## Rule 5: Use plain English for international readers
 
@@ -75,7 +77,7 @@ Many readers do not speak English as a first language, and many will use a trans
 - Use common words: "use", not "utilize". "Start", not "commence".
 - Use one name for one thing. If you call it "the staging server" once, do not call it "the test box" later.
 - Avoid idioms. Translation tools break them.
-- Avoid formal phrases that add nothing.
+- Avoid formal phrases that add nothing. Keep small words like "the", though: they give the hard-working words room to breathe.
 - Write "or" instead of a slash. "Android or iOS", not "Android/iOS".
 - Prefer a plain verb to a phrasal verb when one exists: "cancel", not "call off".
 
@@ -93,12 +95,12 @@ Many readers do not speak English as a first language, and many will use a trans
 
 Every sentence should give the reader information or ask them for something. Delete the rest.
 
-- **Openings to delete:** "Hope this email finds you well", "Thanks for reaching out", "Great question", "Just following up", "As you mentioned".
-- **Closings to delete:** "Let me know if you have any questions", "Don't hesitate to contact me", "Hope this helps". End on your last useful sentence, then your name.
+- **Openings to delete:** "Thanks for reaching out", "Great question", "Just following up", "As you mentioned".
+- **Closings to delete:** "Let me know if you have any questions", "Don't hesitate to contact me", "Hope this helps". End on your last useful sentence.
 - **Sales words to delete:** seamless, robust, cutting-edge, game-changer, excited to, thrilled. They make a factual email sound like an advert.
-- **Calm tone:** use exclamation marks and emoji rarely or not at all in client email.
+- **Calm tone:** use exclamation marks and emoji rarely or not at all when writing to a client.
 - **Asking someone to act:** say why, not only what. "Please fill in the form by Thursday so we can size the next sprint" works better than "Please fill in the form."
-- **Length:** an email can be a few short paragraphs. A chat message should be a few lines. If it is longer, put the detail in a document and link it.
+- **Length:** see the addendum for your channel. If it is longer, put the detail in a document and link or attach it.
 
 ## Before and after
 
@@ -129,7 +131,14 @@ Read your draft once more and check each line. If you used AI to write the draft
 3. No sentence pushes the topic to a call or meeting.
 4. Every number, date, name and price comes from a source you can point to.
 5. Dates use month names, and times have a time zone.
-6. Sentences are short, with no idioms and no slashes.
+6. Sentences are short, with no idioms and no slashes, and they keep small words like "the".
 7. No filler at the start or the end.
 8. If you ask someone to act, you say why.
 9. No internal information goes to a client.
+10. A problem report says what broke, then the fix you propose, then your next step with any request in it.
+11. The addendum for your channel, if there is one, is checked too.
+12. The message reports finished work, not progress on work you could still do first.
+
+## Other channels
+
+No other channel gets an addendum for now. Documents and reports, and GitHub issues and pull requests, use the general guide alone; their form (an A4 PDF; exact file, line and error for an engineer) is already in my working rules. A spoken reply in a call gets no addendum, and calls are outside the editor pass.
