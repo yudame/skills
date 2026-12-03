@@ -4,6 +4,10 @@ references/advisors/ is on the bench; each dossier has the template's
 **Lens:** line and its section headings, read from advisor-template.md;
 signature questions are paraphrase, never in quotation marks; LICENSE
 carries the MIT permission notice and Corey Haines's copyright line.
+The skill answers a plain marketing ask and picks the advisors itself (Tom,
+2026-12-03): its description triggers on asks like improving ads, not on
+convening a council or naming an advisor, and its answer opens with a
+recommendation and changes, not a panel of takes.
 
     python3 tests/check_council.py
 """
@@ -28,6 +32,18 @@ def main() -> int:
     sections = headings(block)
     if not sections:
         wrong.append("advisor-template.md has no section headings in its template block")
+
+    description = re.search(r'^description: "(.*)"$', skill, re.M).group(1)
+    for ask in ("improve their ads", "convert better", "price", "positioning"):
+        if ask not in description:
+            wrong.append(f"description does not trigger on the plain ask {ask!r}")
+    for phrase in ("what would Ogilvy say", "ask the marketing council", "Convene"):
+        if phrase.lower() in description.lower():
+            wrong.append(f"description triggers on {phrase!r}; the trigger is the plain ask")
+    answer = skill.split("## The answer", 1)[-1]
+    for part in ("## Recommendation", "## What to change", "## Where the thinking splits", "Cheapest test"):
+        if part not in answer:
+            wrong.append(f"the answer template lacks {part!r}")
 
     linked = set(re.findall(r"\(references/advisors/([a-z-]+\.md)\)", skill))
     present = {p.name for p in (SKILL / "references/advisors").glob("*.md")}
