@@ -57,7 +57,7 @@ cd skills && ./install.sh
 
 It links each `plugins/*/skills/<name>` into `~/.agents/skills/<name>`, pointing at this clone. It is safe to re-run: it replaces only links into a clone of this repo, removes its own links to skills that were deleted, and skips anything else at a skill's name with a one-line notice. After `git pull`, run it again to pick up new or removed skills. Skills that only make sense on demand ship `agents/openai.yaml` so Codex, like Claude Code, loads them only when you call them.
 
-Pi has no subagents, so the skills that fan out (`do-build`, `do-sdlc`, the critics and reviewers) run their steps in sequence there; each skill says how. Pi also reads `~/.pi/agent/skills`, but `~/.agents/skills` covers it.
+Pi has no subagents, so the skills that fan out (`do-build`, `do-sdlc`, the critics and reviewers, the marketing council's advisor takes) run their steps in sequence there; each skill says how. Pi also reads `~/.pi/agent/skills`, but `~/.agents/skills` covers it.
 
 ### Google sign-in for `gws`
 
