@@ -9,7 +9,7 @@ user-invocable: true
 Goal: every message says only what needs to be said, and says it so it can be acted on.
 
 - The general guide: [references/writing-that-works.md](references/writing-that-works.md), for anything written to a person.
-- The addendum for the channel, read with the general guide only when that channel is the one being written for: [references/email.md](references/email.md) for an email, [references/chat.md](references/chat.md) for a chat reply or a thread post (Telegram, Slack). Any other channel uses the general guide alone.
+- The addendum for the channel, read with the general guide only when that channel is the one being written for: [references/email.md](references/email.md) for an email, [references/chat.md](references/chat.md) for every message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat. Documents, reports, and GitHub issues and pull requests use the general guide alone.
 
 The guide is for editing a message, not for writing one: the full draft comes first.
 

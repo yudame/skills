@@ -33,10 +33,11 @@ def main() -> int:
             "12. The message reports finished work, not progress on work you could still do first.",
             "## Other channels",
         ]),
-        "email addendum": (email, ["# Writing Emails That Work (email addendum)", "End on your last useful sentence, then your name.", "Hope this email finds you well"]),
-        "chat addendum": (chat, ["a chat message should be a few lines", "A reaction can be the whole answer", "answer in the thread the message came from"]),
+        "email addendum": (email, ["# Writing Emails That Work (email addendum)", "Sign-off:** your name, and nothing else.", "say in one line what each one is, and check it is attached before you send.", "Hope this email finds you well"]),
+        "chat addendum": (chat, ["when you are writing any message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat.", "a chat message should be a few lines", "A reaction can be the whole answer", "answer in the thread the message came from", "Tone:** in a team chat, warm and short, like a teammate."]),
         "SKILL.md": (skill, [
             "(references/writing-that-works.md)", "(references/email.md)", "(references/chat.md)",
+            "(references/chat.md) for every message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat.",
             "I first write out everything that might be said, in full, without trying to follow the guide.",
             "send only that version",
             "Before editing, I ask whether this is a progress report I should not send yet",
@@ -52,6 +53,15 @@ def main() -> int:
     numbers = re.findall(r"(?:^| )(\d+)\. ", items[0]) if items else []
     if numbers != [str(n) for n in range(1, 13)]:
         wrong.append(f"checklist is not items 1-12: {numbers}")
+    # Tom, Doc comments 2026-12-03: an addendum that says to read the guide does not restate it.
+    for where, text, restated in (
+        ("email addendum", email, "End on your last useful sentence"),
+        ("email addendum", email, "attach or link the detail"),
+        ("chat addendum", chat, "general guide's calm tone"),
+        ("SKILL.md", skill, "(Telegram, Slack)"),
+    ):
+        if restated in text:
+            wrong.append(f"{where} still has: {restated}")
     if "Each line comes from my existing" in chat:
         wrong.append("chat addendum keeps the review note to Tom")
     if "(../writing/references/email.md)" not in flat(ROOT / "plugins/yudame/skills/email/SKILL.md"):
