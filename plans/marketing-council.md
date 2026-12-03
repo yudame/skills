@@ -61,3 +61,7 @@ The build runs one council session end to end on a made-up case, upstream eval 1
 A public skill every teammate's agent and Valor load, which puts views in the mouths of real, mostly living people under Yudame's name; a misattribution or a trigger that steals research or de-slop calls is the cost. Reversible by a revert. Critique rounds 0, review rounds 1.
 
 No governance is added: no check, gate, hook, validator or approval step. `check_council.py` is a test of documented structure.
+
+## Revised after build (Tom, 2026-12-03)
+
+Tom's direction after the first build moved the trigger from convening a named council to the plain marketing ask ("improve our ads", "how should we price this"). The shipped skill picks the advisors itself, sized to the stakes, and never seats the whole bench; the quick take / council session / full council modes and the description quoted under "What gets built" are superseded. The advisors' independent takes are working notes, not shown unless asked for; the answer is a recommendation, ranked concrete changes, where the thinking splits with the cheapest test, and the tagged facts. `check_council.py` also checks the trigger and the answer template. `SKILL.md` is the current text.
