@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "yudame",
-      "description": "Skills for everyone: presenting, email, editing, research and a marketing council. No git or GitHub needed.",
+      "description": "Skills for everyone: presenting, email, editing, research, a marketing council and Google listings. No git or GitHub needed.",
       "source": "./plugins/yudame"
     },
     {

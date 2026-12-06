@@ -57,3 +57,14 @@ Not possible without a key. After the build, `gmaps.py find "<public business>"`
 ## Stakes
 
 A public skill whose update half can change a real business's Google listing; the confirm-and-recheck flow keeps that from happening unasked, and the code is a revert away. One review round, no critique round.
+
+## Revised after critique (2026-12-06)
+
+- Business Information v1 reads send `readMask=name,title,phoneNumbers,categories,websiteUri,regularHours,profile,storefrontAddress` (`locations.get`, `accounts.locations.list`); a test asserts it.
+- Token: `GBP_ACCESS_TOKEN`, else `gcloud auth application-default print-access-token` after `gcloud auth application-default login --client-id-file=… --scopes=business.manage,cloud-platform` through an OAuth client in the approved project (quota belongs to the client's project); optional `GBP_QUOTA_PROJECT` sends `x-goog-user-project`. setup.md says `business.manage` is not one of the Cloud scopes the README's gws note warns against, and keeps it out of gws anyway.
+- Errors, each its own message and test: 429 RESOURCE_EXHAUSTED with quota limit 0 (project not approved), 403 SERVICE_DISABLED (API not enabled), other 403 (token lacks business.manage or account doesn't manage the listing), 401 (expired).
+- Field mapping and mask paths: phone → `phoneNumbers.primaryPhone` (additional phones kept), website → `websiteUri`, description → `profile.description`, hours → `regularHours` (TimePeriod openDay/openTime{hours,minutes}/closeDay/closeTime; a close before the open rolls to the next day), categories → `categories` (replaces primary and additional together; the one not given keeps its live value; ids `categories/gcid:…` from `gbp categories`, a plain name is refused). Hours file: `MON 09:00-17:00`, spans comma-separated, `SUN closed`, unlisted days closed. `gbp diff` takes flags, reads live, writes `change.json` (`location`, `updateMask`, `before`, `after`) and has Google validate it (`validateOnly=true`, writes nothing); `gbp apply change.json --confirm` sends it.
+- v4 commands take the account: `gbp reviews|reply|post ACCOUNT LOCATION …`, paths `accounts/{a}/locations/{l}/reviews/{r}/reply` and `…/localPosts`; tests assert the full URL.
+- Council: the added step says that with no key or a failed read the council goes on, marks the listing facts assumed and names the setup step.
+- Each fixture names the reference page it copies; the report says real response shapes are unverified.
+- `plugin.json` description updated with marketplace.json. After `--confirm` the re-read may still show the old value while Google reviews the edit; the skill says so instead of reporting failure.

@@ -16,6 +16,7 @@ Read before asking. In order, use what exists:
 1. `.claude/skill-context/marketing-council.md` in the project, if present: the business, its audience, its constraints, advisors to always or never use.
 2. A product-marketing context file from the upstream marketing skills, if present: `.agents/product-marketing.md`, `.claude/product-marketing.md`, or the older `product-marketing-context.md`.
 3. Whatever the caller handed over and the project holds: the ads, the landing page, the price sheet, a positioning doc, the numbers. If the ask names a page or an ad that can be opened, open it.
+4. For a business people visit or call locally (a shop, clinic, restaurant, studio), run the google-business skill's `place` and `compare` reads and put the listing, rating, reviews and competitor ranking on the facts list as observed, dated. If there is no Maps key or the read fails, go on without it: mark those facts assumed and name the setup step in the answer.
 
 A high-level ask is usually enough to start. Ask at most one question, only when the answer would change the recommendation (who the buyer is, when nothing says), with the answer you will assume. Everything else not known goes on the facts list as assumed.
 
