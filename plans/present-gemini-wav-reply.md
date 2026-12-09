@@ -32,7 +32,7 @@ Kokoro and `say` clips are not affected. The same fix covers single clips (`--te
 
 ## Review (report only, not built)
 
-Measure the client video in place, under `~/Desktop/Valor/projects/psyoptimal/demo-video-2026-12-08/`, and keep the notes there (`review-notes.md`, already started), never in this repo.
+Measure the client video where it was delivered, and keep the notes beside it, never in this repo.
 - Loudness: integrated, true peak and LRA against -16 to -14 LUFS and -1 dBTP.
 - Gaps and pacing: dead air of 3 to 16 s, and the scene rhythm.
 - Transitions, title and end cards, and text legibility: frames at each scene's start and middle, looked at.
