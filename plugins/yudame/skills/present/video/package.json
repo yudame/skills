@@ -7,11 +7,11 @@
     "render": "remotion render Explainer out/explainer.mp4"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.535",
-    "@remotion/google-fonts": "4.0.535",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "remotion": "4.0.535"
+    "remotion": "4.0.549"
   },
   "devDependencies": {
     "@types/react": "19.2.2",

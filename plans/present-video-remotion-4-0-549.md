@@ -10,7 +10,7 @@ The weekly dependency review (2026-12-09) found three things in `plugins/yudame/
 
 The review tested each release in a scratch copy. 4.0.549 is the first release that fixes both (4.0.546–548 fix only `zod`), and it resolves `ws` 8.23.1 and `zod` 4.6.7 with `npm audit` at 0. The real risk is low because renders run locally on our own scenes, but it is worth fixing this week.
 
-How this repository lands work: it has no CLAUDE.md or CONTRIBUTING, and work lands by push to its branch with no pull request. Past fixes such as `3318ea6` and `6c46613` landed as one commit with a test and a README test line. This fix follows the same pattern.
+How this repository lands work: it has no CLAUDE.md or CONTRIBUTING, and work lands by push to its branch with no pull request. Past fixes such as `3318ea6` and `aaae58f` landed by direct push as one commit with a test and a README test line (`6c46613` came through PR #14, the exception). This fix follows the same pattern.
 
 ## What gets built
 

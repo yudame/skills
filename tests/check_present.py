@@ -1,17 +1,21 @@
 """The present skill's deck and carousel rules hold together: each @page size
 it gives prints to the pdfinfo points it says to check for (Chrome prints CSS
 px at 96 per inch), and every type rule for decks and carousels is a range
-with a ceiling, never a bare floor ("at least 18pt").
+with a ceiling, never a bare floor ("at least 18pt"). And the video template's
+committed package-lock.json is in step with its package.json, since VIDEO.md
+installs it with `npm ci`, which refuses a lockfile out of step.
 
     python3 tests/check_present.py [path/to/SKILL.md]
 """
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "plugins/yudame/skills/present/SKILL.md"
+VIDEO = ROOT / "plugins/yudame/skills/present/video"
 PT = {"mm": 72 / 25.4, "px": 72 / 96, "in": 72.0, "pt": 1.0}
 
 
@@ -23,6 +27,23 @@ def rule(text: str, label: str) -> str:
 def points(size: str) -> tuple[float, float]:
     (w, wu), (h, hu) = re.findall(r"([\d.]+)(mm|px|in|pt)", size)
     return float(w) * PT[wu], float(h) * PT[hu]
+
+
+def lockfile(video: Path) -> list[str]:
+    lock_path = video / "package-lock.json"
+    if not lock_path.exists():
+        return ["video: no package-lock.json; run `npm install --package-lock-only` in video/"]
+    pkg = json.loads((video / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))["packages"]
+    wrong = []
+    for field in ("dependencies", "devDependencies"):
+        if lock[""].get(field, {}) != pkg.get(field, {}):
+            wrong.append(f"video: package-lock.json {field} differ from package.json")
+        for name, version in pkg.get(field, {}).items():
+            got = lock.get(f"node_modules/{name}", {}).get("version")
+            if got != version:
+                wrong.append(f"video: package.json pins {name} {version}, package-lock.json resolves {got}")
+    return wrong
 
 
 def main() -> int:
@@ -47,9 +68,10 @@ def main() -> int:
             wrong.append(f"{label}: a type rule is a bare floor ('at least'); give a range with a ceiling")
         if not re.search(r"\d+ to \d+ ?(pt|px)", body):
             wrong.append(f"{label}: no type range (N to M pt/px)")
+    wrong += lockfile(VIDEO)
     for w in wrong:
         print(w)
-    print(f"2 rules, {len(wrong)} failing")
+    print(f"2 rules and the video lockfile, {len(wrong)} failing")
     return 1 if wrong else 0
 
 

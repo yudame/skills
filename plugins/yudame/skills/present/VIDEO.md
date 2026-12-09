@@ -18,7 +18,7 @@ Work in a directory outside any git repo (a scratchpad, or a project folder the 
 cp -R <skill dir>/video <work dir> && cd <work dir>
 # write scenes.json
 uv run <skill dir>/tts.py --scenes scenes.json --out-dir public/vo
-npm install --no-audit --no-fund                   # once per work dir, ~40 s
+npm ci --no-audit --no-fund                        # once per work dir: installs exactly what package-lock.json pins
 npx remotion render Explainer out/explainer.mp4    # 18 s of video rendered in ~30 s on an Apple-silicon Mac
 ffprobe -v error -show_entries format=duration -of csv=p=0 out/explainer.mp4
 ```
@@ -29,6 +29,7 @@ ffprobe -v error -show_entries format=duration -of csv=p=0 out/explainer.mp4
 
 - Run TTS before `render` or `studio`: `Root.tsx` imports `public/vo/manifest.json` at bundle time, so a missing manifest fails the bundle, and a scene with no voiceover throws an error naming its id.
 - The first render downloads Chrome Headless Shell into `node_modules/.remotion`; it needs the network once, and the Google Fonts loader needs it on every render.
+- When you change a version in `package.json`, run `npm install --package-lock-only` in the skill's `video/` and commit the new `package-lock.json` with it; `npm ci` refuses a lockfile out of step with `package.json`.
 - npm warns that esbuild's install script was not approved under `allowScripts`. The render works without it; leave it.
 - The first `uv run` of `tts.py` installs onnxruntime and Kokoro into uv's cache (about 10 s); later runs start fast. If `~/.cache/kokoro-onnx` lacks `kokoro-v1.0.onnx` and `voices-v1.0.bin` (about 350 MB), the error names the download URL; get them rather than shipping a `say` voiceover in a video.
 - A Gemini voice makes one API call per scene; a long video can meet the key's rate limit, which `tts.py` waits out (up to three retries per scene, the wait Google asks for).
