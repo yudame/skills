@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
 import json
 import os
 import re
@@ -241,12 +242,21 @@ class Gemini:
             if audio is None:
                 why, wait = "returned no audio", retry_delay("", attempt)
                 continue
-            rate = re.search(r"rate=(\d+)", audio.get("mimeType", ""))
+            data = base64.b64decode(audio["data"])
+            if data[:4] == b"RIFF":
+                # A whole WAV (mimeType audio/wav), with a C2PA provenance chunk after its samples
+                # that played as static when written as samples: keep only its data chunk.
+                with wave.open(io.BytesIO(data)) as r:
+                    channels, width, hz = r.getnchannels(), r.getsampwidth(), r.getframerate()
+                    data = r.readframes(r.getnframes())
+            else:  # raw 16-bit mono PCM, at the rate the mimeType names
+                rate = re.search(r"rate=(\d+)", audio.get("mimeType", ""))
+                channels, width, hz = 1, 2, int(rate.group(1)) if rate else 24000
             with wave.open(str(path), "wb") as w:
-                w.setnchannels(1)
-                w.setsampwidth(2)
-                w.setframerate(int(rate.group(1)) if rate else 24000)
-                w.writeframes(base64.b64decode(audio["data"]))
+                w.setnchannels(channels)
+                w.setsampwidth(width)
+                w.setframerate(hz)
+                w.writeframes(data)
             return
         sys.exit(f"Error: gemini TTS failed after {GEMINI_TRIES} tries ({why})")
 

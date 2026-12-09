@@ -159,6 +159,18 @@ check("a 24 kHz mono 16-bit WAV of the PCM", got, (1, 2, 24000, pcm))
 check("no wait", waits, [])
 check("the rate from the reply", speak([audio(pcm, "audio/L16;codec=pcm;rate=16000")])[2][2], 16000)
 check("24 kHz when the reply has none", speak([audio(pcm, "audio/L16")])[2][2], 24000)
+# Gemini's reply since December 2026: mimeType audio/wav, a whole RIFF WAV with a C2PA provenance chunk
+# after the data chunk (the 0.16 s of static at the end of every narration clip, 2026-12-09). Only the
+# data chunk's samples are written: no header bytes, no C2PA bytes.
+def riff(pcm, rate=24000, tail=b"C2PA" + (7751).to_bytes(4, "little") + bytes(range(251)) * 30 + bytes(221) + b"\0"):
+    fmt = b"fmt " + (16).to_bytes(4, "little") + (1).to_bytes(2, "little") + (1).to_bytes(2, "little") \
+        + rate.to_bytes(4, "little") + (rate * 2).to_bytes(4, "little") + (2).to_bytes(2, "little") + (16).to_bytes(2, "little")
+    body = b"WAVE" + fmt + b"data" + len(pcm).to_bytes(4, "little") + pcm + tail
+    return b"RIFF" + len(body).to_bytes(4, "little") + body
+
+
+check("a WAV reply with a C2PA chunk: exactly its samples", speak([audio(riff(pcm), "audio/wav")])[2], (1, 2, 24000, pcm))
+check("a WAV reply's rate from its header", speak([audio(riff(pcm, 16000), "audio/wav")])[2], (1, 2, 16000, pcm))
 sent, waits, got = speak([limited("23s"), audio(pcm)])
 check("a 429 waits its retryDelay, then speaks", (len(sent), waits, got[3]), (2, [23.0], pcm))
 sent, waits, got = speak([audio(b"", "audio/L16"), Reply(b'{"candidates": []}'), audio(pcm)])
