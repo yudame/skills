@@ -1,0 +1,13 @@
+# Dependabot watches the present skill's video template for security fixes only.
+# open-pull-requests-limit 0 turns off routine version-bump PRs (this repository
+# lands by push to main); security-update PRs are not counted against it and
+# still open. The cooldown holds any version update until a release is 3 days old.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /plugins/yudame/skills/present/video
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
