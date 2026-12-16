@@ -3,7 +3,8 @@ it gives prints to the pdfinfo points it says to check for (Chrome prints CSS
 px at 96 per inch), and every type rule for decks and carousels is a range
 with a ceiling, never a bare floor ("at least 18pt"). And the video template's
 committed package-lock.json is in step with its package.json, since VIDEO.md
-installs it with `npm ci`, which refuses a lockfile out of step.
+installs it with `npm ci`, which refuses a lockfile out of step, including one
+that still resolves a version an `overrides` entry in package.json replaces.
 
     python3 tests/check_present.py [path/to/SKILL.md]
 """
@@ -43,6 +44,28 @@ def lockfile(video: Path) -> list[str]:
             got = lock.get(f"node_modules/{name}", {}).get("version")
             if got != version:
                 wrong.append(f"video: package.json pins {name} {version}, package-lock.json resolves {got}")
+    wrong += overridden(pkg.get("overrides", {}), lock)
+    return wrong
+
+
+def overridden(overrides: dict, lock: dict) -> list[str]:
+    """Each top-level `name[@range]: version` override is what the lockfile
+    resolves for every copy of that package on the target's major version (a
+    stand-in for the range; other majors, such as Babel's semver 6, are left
+    alone). The lockfile's root entry does not record overrides, so this is the
+    only offline sign that it was not regenerated after one changed."""
+    wrong = []
+    for key, target in overrides.items():
+        if not isinstance(target, str):
+            continue  # a nested override object; none in the template
+        at = key.rfind("@")
+        name = key[:at] if at > 0 else key
+        major = target.split(".", 1)[0]
+        for path, entry in lock.items():
+            got = entry.get("version", "")
+            if (path == f"node_modules/{name}" or path.endswith(f"/node_modules/{name}")) \
+                    and got.split(".", 1)[0] == major and got != target:
+                wrong.append(f"video: package.json overrides {name} to {target}, package-lock.json resolves {path} {got}; run `npm install --package-lock-only` in video/")
     return wrong
 
 
