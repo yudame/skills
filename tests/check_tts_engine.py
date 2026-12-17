@@ -179,9 +179,9 @@ sent, waits, got = speak([limited()] * tts.GEMINI_TRIES)
 check("every try failing exits", (len(sent), "failed after" in got), (tts.GEMINI_TRIES, True))
 # Yudame said YOO-dah-meh: respelled in the text Gemini is sent, nowhere else.
 for said, sent_as in [
-    ("This is Valor from Yudame.", "This is Valor from Yoo-dah-may."),
-    ("Yudame Tools and Yudame Research are ours.", "Yoo-dah-may Tools and Yoo-dah-may Research are ours."),
-    ("YUDAME's plan, in yudame/skills.", "Yoo-dah-may's plan, in Yoo-dah-may/skills."),
+    ("This is Valor from Yudame.", "This is Valor from Yoodah May."),
+    ("Yudame Tools and Yudame Research are ours.", "Yoodah May Tools and Yoodah May Research are ours."),
+    ("YUDAME's plan, in yudame/skills.", "Yoodah May's plan, in Yoodah May/skills."),
     ("Engels at yuda.me, nothing else.", "Engels at yuda.me, nothing else."),
 ]:
     check(f"Gemini is sent {said!r} as {sent_as!r}", speak([audio(pcm)], text=said)[0][0][2]["contents"][0]["parts"][0]["text"], sent_as)
@@ -228,6 +228,7 @@ def main_run(replies, args, engine_choice="auto", kokoro=True):
     """tts.main with a key and Gemini replying `replies`; Kokoro and say write silence. Its JSON, the requests,
     who spoke each clip, and the exit, if any."""
     sent, spoke = [], []
+    main_run.sent = sent
     replies = list(replies)
 
     def urlopen(req, timeout):
@@ -290,6 +291,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check("scenes refused on the second: every scene spoken again by Kokoro, the manifest says so",
           (spoke, got["engine"], got["voice"], json.loads((Path(tmp) / "vo/manifest.json").read_text())["engine"]),
           ([("gemini", "One."), ("kokoro", "One."), ("kokoro", "Two.")], "kokoro", "am_michael", "kokoro"))
+    scenes.write_text(json.dumps([{"id": "a", "text": "Valor from Yudame."}]))
+    got, asked, spoke, _ = main_run([audio(pcm)], ["--scenes", str(scenes), "--out-dir", f"{tmp}/yo"])
+    check("Gemini is sent Yoodah May; the JSON, the manifest and the clip's text keep Yudame",
+          (json.loads(main_run.sent[0].data)["contents"][0]["parts"][0]["text"], got["scenes"][0]["text"],
+           json.loads((Path(tmp) / "yo/manifest.json").read_text())["scenes"][0]["text"], spoke),
+          ("Valor from Yoodah May.", "Valor from Yudame.", "Valor from Yudame.", [("gemini", "Valor from Yudame.")]))
 
 print(f"{len(FAILED)} failing")
 sys.exit(1 if FAILED else 0)

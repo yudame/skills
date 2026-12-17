@@ -84,11 +84,12 @@ NAMES = re.compile(
     r"|(?<=\w)\.(?=\w)",  # a dot inside a domain, said "dot"
     re.IGNORECASE,
 )
-# Words Gemini's voice says wrong (Yudame came out "Udemy", 2026-11-30), respelled
+# Words Gemini's voice says wrong (Yudame came out "Udemy", 2026-11-30; "Yoo-dah-may"
+# still did in 4 of 9 mentions in Alnilam, where "Yoodah May" never did in 18, 2026-12-17), respelled
 # in the text sent to it only: the model takes no phonemes and refuses a system
 # instruction. Matched anywhere, as LEXICON's names are. Valor's calls
 # (core/call.py in Valor's repo) speak through the same table.
-GEMINI_SAYS = {"yudame": "Yoo-dah-may"}
+GEMINI_SAYS = {"yudame": "Yoodah May"}
 GEMINI_NAMES = re.compile("|".join(map(re.escape, GEMINI_SAYS)), re.IGNORECASE)
 
 
