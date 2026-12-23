@@ -14,7 +14,7 @@ Why these skills exist, in principles: [MANIFESTO.md](MANIFESTO.md).
 ## What's here
 
 **`yudame`**
-- Presenting: `present` (deck, page, spoken brief, narrated video; voice via `tts.py`, video via a Remotion template), `house-style` (the fallback look), `de-slop` (the editorial gate), `writing` (the editor pass on every message, with Tom's writing guide and its email and chat addenda), `email`.
+- Presenting: `present` (deck, page, spoken brief, narrated video; voice via `tts.py`, video via a Remotion template), `house-style` (the fallback look), `de-slop` (the editorial gate), `writing` (the editor pass on every message, with Tom's writing guide and its email, chat and document addenda), `email`.
 - Office and calendar: `officecli` (Word, Excel and PowerPoint files), `calendar` (Google Calendar through `gws`).
 - Marketing: `marketing-council` (answers a plain ask such as "improve our ads" or "how should we price this" with a recommendation and concrete changes; it picks the marketing thinkers whose published ideas fit, works each through independently, and keeps where they disagree and the cheapest test as support; adapted from Corey Haines's MIT-licensed marketingskills), `google-business` (reads a business's Google Maps listing, reviews and how it ranks against nearby competitors; updates a listing the user manages, shown as a diff and sent only on their confirmation; the council uses it for local businesses).
 - Research: `research` (how to think a question through to a long report: sub-questions, several independent models with web search, every claim cross-checked and rebutted, a confidence on each; works with only an OpenRouter key) and the `researcher` agent that runs it.
