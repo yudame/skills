@@ -1,0 +1,17 @@
+# Documents that work (document addendum)
+
+Read with "Writing That Works" when you are writing something that needs more than about a minute of the reader's attention: a proposal, a roadmap, a plan, a report. Only what differs for a long document is here.
+
+A long document is skimmed, and the reader can stop at any line. So its order and layout matter as much as its wording.
+
+- **Start with why.** Open with the problem that started the work, in the reader's terms: what it costs them today. Add one or two sentences on the work just done and who you spoke to. Then give the goals the document serves, as a short numbered list. The goals tell every reader why the later pages matter, and they unite readers who care about different parts. Never open with a list of what the document contains, or with how the work was done.
+- **Order it as a story.** First show how things work today, with a diagram if one exists and a table of who told you each fact. Showing that you understand the problem earns the right to propose a change. Then the target, the plan and timeline, and the prices. Only then the decisions you ask of the reader, because nobody can decide before they understand the plan. Detail, limits and the appendix go last.
+- **Give each item its reason first.** Say what it costs today, then what changes. "Reminders go out by text the day before" becomes "Today the front desk phones every patient the day before. With this item, the reminders go out by text."
+- **Show it.** Replace the densest paragraph with a diagram or a table. "We will streamline how bookings are handled" becomes a diagram of the steps a booking takes now, with the slow step marked.
+- **One layout for repeated items.** Items of the same kind each get the same card, so the reader learns it once: the price on the heading, the owner and status under it, then the same labelled rows in the same order.
+- **One home for each fact.** A fact that appears in a table, a diagram and the text stays in one of them. Small facts repeated across items go into one table.
+- **No pointers.** Delete "(see item 3)", "as above", "described at the start", "the table lists", and shorthand that needs a definition ("Posting means ..."). Each one sends the reader elsewhere to understand the line in front of them. A label that carries data, such as a price on a heading, stays.
+- **Headings as "Context: topic".** "How bookings work today" becomes "Today: how bookings work".
+- **Cut the plumbing.** Remove how it is built, where it runs, the names of its parts, notes on method and technical disclosures ("tested on one login only", "runs on a local machine", a vendor's plan limits). They answer questions the reader did not ask, and they bury the reason to care. Keep what the reader gets, what it needs from them and what it costs. Write for a reader who is not technical: "system", "server", "record", "process" and "account" where a specialist would say "agent", "hosted", "log", "workflow" and "seat".
+- **Detail only the next step.** Whatever starts in the next few weeks is written in full. Anything later gets one line: what it is and why it matters, with no plan, test, cost breakdown or caveat under it. A far goal can stand in the opening to say why the work matters. Do not apologise for how loose it is; it gets its detail when it becomes the next step.
+- **Then cut.** Once the order is right, edit the whole document down. Whoever reviews it should receive the best version you can make.
