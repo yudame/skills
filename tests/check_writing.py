@@ -41,7 +41,7 @@ def main() -> int:
         ]),
         "document addendum": (documents, ["# Documents that work (document addendum)", "more than about a minute of the reader's attention", "Start with why.**", "Order it as a story.**", "Detail only the next step.**"]),
         "email addendum": (email, ["# Writing Emails That Work (email addendum)", "Sign-off:** your name, and nothing else.", "say in one line what each one is, and check it is attached before you send.", "Hope this email finds you well"]),
-        "chat addendum": (chat, ["when you are writing any message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat.", "a chat message should be a few lines", "readable on a phone in 30 seconds, about one thing the reader can answer or act on in a line, with at most one ask.", "When several things are happening at once, send the one that matters most;", "Never one message holding them all, and never a burst of them.", "while the reader is answering, ask one at a time, most important first", "send one short line saying how many, with every question numbered, each with its default, in an attached file or an email.", "A numbered list of questions belongs in an email or a document, never in a chat message.", "A reaction can be the whole answer", "answer in the thread the message came from", "Tone:** in a team chat, warm and short, like a teammate."]),
+        "chat addendum": (chat, ["when you are writing any message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat.", "a chat message should be a few lines", "readable on a phone in 30 seconds, about one thing the reader can answer or act on in a line, with at most one ask.", "When several things are happening at once, a message mentions only what is both urgent and important, one at a time.", "Everything else waiting on the reader goes on their desk sheet", "A low-priority item never rides along in a message about an urgent one.", "Never one message holding them all, and never a burst of them.", "while the reader is answering, ask one at a time, most important first", "When they are not answering now, ask only a question that is both urgent and important.", "I have 8 things to run by you at some point; they're on your desk sheet.", "A list of questions belongs on a desk sheet, in an email or in a document, never in a chat message.", "A reaction can be the whole answer", "answer in the thread the message came from", "Tone:** in a team chat, warm and short, like a teammate."]),
         "SKILL.md": (skill, [
             "(references/writing-that-works.md)", "(references/email.md)", "(references/chat.md)", "(references/documents.md)",
             "(references/chat.md) for every message that is not an email: a chat reply or a thread post on Slack, Telegram, iMessage or any other chat.",
@@ -70,6 +70,8 @@ def main() -> int:
         ("chat addendum", chat, "general guide's calm tone"),
         # Tom, 2026-12-25: a dense chat message is the defect; length alone is no longer the rule.
         ("chat addendum", chat, "**Length:**"),
+        # Tom, 2026-12-26: the rest goes on the reader's desk sheet, not a numbered page beside the message.
+        ("chat addendum", chat, "with every question numbered"),
         ("SKILL.md", skill, "(Telegram, Slack)"),
         ("document addendum", documents, "lead with the answer"),
     ):
